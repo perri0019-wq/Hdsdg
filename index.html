@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>BOOM</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  font-family:Arial,sans-serif;
+  font-weight:bold;
+}
+body{
+  margin:0;
+  background:#f4f6ff;
+  font-size:22px;
+}
+
+/* HEADER */
+.header{
+  display:flex;
+  align-items:center;
+  padding:20px;
+  background:#fff;
+  gap:20px;
+}
+.avatar{
+  width:80px;
+  height:80px;
+  border-radius:50%;
+  background:#ddd;
+}
+.menu-back{
+  display:none;
+  background:#eef1ff;
+  padding:30px 46px;
+  border-radius:30px;
+  font-size:32px;
+  cursor:pointer;
+}
+.balance{
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  background:#eef1ff;
+  padding:30px 44px;
+  border-radius:36px;
+  font-size:38px;
+}
+.coin-icon{
+  width:60px;
+  height:60px;
+  margin-right:14px;
+}
+
+/* MENU */
+.menu{padding:28px}
+.menu-btn{
+  width:100%;
+  height:22vh;
+  margin-bottom:28px;
+  position:relative;
+  border:5px solid #4c6fff;
+  border-radius:36px;
+  overflow:hidden;
+  cursor:pointer;
+  background:#000;
+}
+.menu-btn span{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:96px;
+  color:#fff;
+}
+
+/* GAME COMMON */
+.game{display:none;padding:26px}
+.center{display:flex;justify-content:space-between;gap:26px}
+.dice-box{
+  flex:1;
+  background:#fff;
+  border-radius:32px;
+  padding:26px;
+  text-align:center;
+}
+.dice-box input{
+  width:100%;
+  padding:30px;
+  font-size:40px;
+  border-radius:26px;
+  border:none;
+  text-align:center;
+}
+
+/* BUTTONS */
+.btn{
+  width:100%;
+  padding:34px;
+  font-size:42px;
+  border:none;
+  border-radius:30px;
+  margin-top:22px;
+  cursor:pointer;
+}
+.green{background:#22c55e;color:#fff}
+.blue{background:#4c6fff;color:#fff}
+
+/* RESULT */
+.result{
+  text-align:center;
+  font-size:40px;
+  margin-top:30px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <div class="avatar"></div>
+  <div class="menu-back" id="menuBack" onclick="backToMenu()">в меню 🎰</div>
+  <div class="balance">
+    <img src="coin.png" class="coin-icon">
+    <span id="balance">0.00</span>
+  </div>
+</div>
+
+<!-- MENU -->
+<div class="menu" id="menu">
+  <button class="menu-btn" onclick="openBoom()">
+    <span>BOOM</span>
+  </button>
+
+  <button class="menu-btn" onclick="openDice()">
+    <span>DICE</span>
+  </button>
+</div>
+
+<!-- DICE GAME -->
+<div class="game" id="diceGame">
+  <div class="center">
+    <div class="dice-box">
+      Ставка
+      <input type="number" id="diceBet" value="1" min="1">
+    </div>
+    <div class="dice-box">
+      Шанс
+      <input type="number" id="diceChance" value="50" min="1" max="95">
+    </div>
+  </div>
+
+  <button class="btn green" onclick="playDice('big')">БОЛЬШЕ</button>
+  <button class="btn blue" onclick="playDice('small')">МЕНЬШЕ</button>
+
+  <div class="result" id="diceResult"></div>
+</div>
+
+<script>
+let balance=Number(localStorage.getItem('balance'))||1000;
+const balanceEl=document.getElementById('balance');
+
+function updateBalance(){
+  balance=Number(balance.toFixed(2));
+  balanceEl.innerText=balance.toFixed(2);
+  localStorage.setItem('balance',balance);
+}
+updateBalance();
+
+function backToMenu(){
+  document.querySelectorAll('.game').forEach(g=>g.style.display='none');
+  menu.style.display='block';
+  menuBack.style.display='none';
+}
+
+function openBoom(){
+  alert('BOOM уже подключён 😉');
+}
+
+function openDice(){
+  menu.style.display='none';
+  diceGame.style.display='block';
+  menuBack.style.display='block';
+}
+
+function playDice(type){
+  let bet=+diceBet.value;
+  let chance=+diceChance.value;
+
+  if(bet<1||bet>balance) return alert('Неверная ставка');
+  if(chance<1||chance>95) return alert('Неверный шанс');
+
+  balance-=bet;
+  updateBalance();
+
+  const coef=Number((100/chance).toFixed(2));
+  const roll=Math.floor(Math.random()*25999)+1;
+
+  let win=false;
+  if(type==='big' && roll<=12999) win=true;
+  if(type==='small' && roll>=13000) win=true;
+
+  if(win){
+    const winSum=bet*coef;
+    balance+=winSum;
+    diceResult.innerHTML=`🎉 Выпало ${roll}<br>Выигрыш: ${winSum.toFixed(2)}`;
+  }else{
+    diceResult.innerHTML=`💥 Выпало ${roll}<br>Проигрыш`;
+  }
+  updateBalance();
+}
+</script>
+
+</body>
+</html>
